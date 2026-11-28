@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace GolBet.Services.Implementations;
 
@@ -22,6 +23,7 @@ public class MatchService : IMatchService
 
     private readonly IMapper _mapper;
 
+    private readonly ILogger<MatchService> _logger;
 
 
     public MatchService(
@@ -30,7 +32,9 @@ public class MatchService : IMatchService
 
         IBetRepository betRepository,                    // nuevo 
 
-        IMapper mapper)
+        IMapper mapper,
+
+        ILogger<MatchService> logger)
 
     {
 
@@ -40,6 +44,7 @@ public class MatchService : IMatchService
 
         _mapper = mapper;
 
+        _logger = logger;
     }
 
 
@@ -262,7 +267,15 @@ public class MatchService : IMatchService
 
         await _matchRepository.UpdateAsync(match);
 
+        _logger.LogInformation(
 
+    "Match {MatchId} closed {HomeGoals}-{AwayGoals}: " +
+
+    "{ResolvedBets} bets resolved, {WonBets} won, {TotalPaid} paid",
+
+    match.Id, dto.HomeGoals, dto.AwayGoals,
+
+    summary.ResolvedBets, summary.WonBets, summary.TotalPaid);
 
         return summary;
 
